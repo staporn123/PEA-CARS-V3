@@ -1012,6 +1012,38 @@
                 }
             }
         </style>
+    
+        <style>
+            /* V7.9.8: แสดงมูลค่าแผนเป็นบาทเต็มจำนวนและทศนิยม 2 หลัก */
+            .rank-scroll {
+                overflow-x: auto;
+                max-width: 100%;
+                scrollbar-width: thin;
+            }
+            .rank-scroll .rankhead,
+            .rank-scroll .rankrow {
+                grid-template-columns: 23px minmax(132px, 1fr) 66px 126px 83px;
+                gap: 6px;
+                min-width: 478px;
+            }
+            .rank-scroll .rankhead > span:nth-child(4),
+            .rank-scroll .rank-money {
+                text-align: right;
+                font-variant-numeric: tabular-nums;
+                white-space: nowrap;
+            }
+            .rank-scroll .rank-money {
+                font-weight: 700;
+                color: #3e2848;
+            }
+            @media(max-width: 700px) {
+                .rank-scroll .rankhead,
+                .rank-scroll .rankrow {
+                    grid-template-columns: 23px minmax(132px, 1fr) 66px 126px 83px;
+                    gap: 6px;
+                }
+            }
+        </style>
     </head>
     <body>
         <style>
@@ -1146,14 +1178,14 @@
                 <div class="brandmark">PEA</div>
                 <div>
                     <h1>
-                        CARS+ <b>V7.9.2</b>
+                        CARS+ <b>V7.9.8</b>
                         <span style="font-size:17px;font-weight:400">| Construction KPI & Revenue Monitoring</span>
                     </h1>
                     <p>ระบบติดตามงานก่อสร้าง • KPI งานลงทุน • การติดตามงานรายได้</p>
                 </div>
             </div>
             <div class="righttop">
-                <span class="test">● V7.9.2 — V7.3 Layout + ZPSR048 Cost</span>
+                <span class="test">● V7.9.8 — KPI + Priority + Full Baht</span>
                 <div class="smallpill">API Read-only • ไม่มีข้อมูลฝังใน HTML</div>
             </div>
         </header>
@@ -1244,7 +1276,7 @@
             <section class="liveKpiPanel" aria-label="สรุป KPI สดจาก SALRAAN และ COST_RAW">
                 <div class="liveKpiHeader">
                     <div>
-                        <strong>◉ KPI สดจาก Google Sheets (V7.9.6)</strong>
+                        <strong>◉ KPI สดจาก Google Sheets (V7.9.8)</strong>
                         <div class="liveKpiHelp">KPI ราย WBS จาก Google Sheets • กดปุ่ม “อัปเดตข้อมูลทั้งหมด” ด้านบนเพื่ออ่านพร้อม SAP • สถานะและเปอร์เซ็นต์จาก API CARS+ เดิม</div>
                     </div>
                     <button id="loadKpiSummary" type="button" hidden aria-hidden="true" tabindex="-1">อ่าน KPI แยก</button>
@@ -1305,15 +1337,15 @@
                 <section class="card">
                     <h2>☷ งานที่ควรเร่งดำเนินการ</h2>
                     <div class="cardbody">
-                        <div class="rankhead">
+                        <div class="rank-scroll"><div class="rankhead">
                             <span>#</span>
                             <span>WBS</span>
-                            <span>เหลือวัน</span>
-                            <span>มูลค่า*</span>
+                            <span>เกินวัน</span>
+                            <span>มูลค่าแผน (บาท)</span>
                             <span>ระดับ</span>
                         </div>
-                        <div id="ranking"></div>
-                        <p style="font-size:10px;color:#857991">แสดง 5 งานที่เกินกำหนดสูงสุดในกลุ่มไม่ใช่ C02.2 ซึ่งยังไม่ CLSD</p>
+                        <div id="ranking"></div></div>
+                        <p style="font-size:10px;color:#857991">จัดอันดับ 5 งานแรกจากมูลค่าแผน 65% + จำนวนวันเกินกำหนด 35% (เทียบกันภายในกลุ่มงานเกินกำหนดที่เลือก) • ไม่รวม C02.2 และ CLSD</p>
                     </div>
                 </section>
                 <section class="card">
@@ -1354,7 +1386,7 @@
                                     <th>เกิน / เหลือ</th>
                                     <th>% เบิกพัสดุ</th>
                                     <th>% ค่าใช้จ่ายจริงเทียบแผน</th>
-                                    <th>Pln. ยอดรวม</th>
+                                    <th>มูลค่าแผนรวม (บาท)</th>
                                     <th>ผู้รับผิดชอบ</th>
                                     <th>อุปสรรค</th>
                                 </tr>
@@ -1524,11 +1556,37 @@
                 $('donut').style.setProperty('--p1', a + '%');
                 $('donut').style.setProperty('--p2', b + '%');
                 $('legend').innerHTML = [['REL', count.REL, '#76239a'], ['TECO', count.TECO, '#53b4f4'], ['CLSD', count.CLSD, '#36b65b']].map( ([label,n,color]) => `<div><span><i class="dot" style="background:${color}"></i>${label}</span><strong>${n} งาน (${(n / nTotal * 100).toFixed(1)}%)</strong></div>`).join('');
-                const urgent = inv.filter(r => r.st === 'overdue').sort( (a, b) => b.days - a.days || (b.plan || 0) - (a.plan || 0)).slice(0, 5);
-                $('ranking').innerHTML = urgent.length ? urgent.map( (r, i) => `<div class="rankrow" title="${esc(r.n)}"><span>${i + 1}</span><span class="wbs" title="${esc(r.w)}">${esc(r.w)}</span><strong class="urgent">+${r.days}</strong><span>${r.plan >= 1000000 ? (r.plan / 1e6).toFixed(2) + ' ล.' : (r.plan / 1000).toFixed(0) + ' พ.'}</span>${badge(r.days > 90 ? 'เร่งด่วน' : 'ติดตาม', r.days > 90 ? 'red' : 'yellow')}</div>`).join('') : '<div class="empty">ไม่มีงานเกินกำหนดในตัวกรอง</div>';
+                // V7.9.7: จัดลำดับเฉพาะงานลงทุนที่เกินกำหนดและยังไม่ CLSD
+                // คะแนนสัมพัทธ์จากงานในตัวกรอง: มูลค่า 65% + วันเกินกำหนด 35%
+                // ใช้ percentile-rank เพื่อไม่ให้งานมูลค่าสูงผิดปกติครอบคะแนนทั้งหมด
+                // เมื่อมูลค่าใกล้กัน งานเกินกำหนดนานกว่าจะได้คะแนนด้านเวลาสูงกว่า
+                const overduePool = inv.filter(r => r.st === 'overdue' && Number.isFinite(r.days) && r.days > 0);
+                const rankPercentile = (value, ordered) => {
+                    if (ordered.length <= 1) return 100;
+                    let below = 0, same = 0;
+                    for (const x of ordered) {
+                        if (x < value) below++;
+                        else if (x === value) same++;
+                    }
+                    return 100 * (below + (same - 1) / 2) / (ordered.length - 1);
+                };
+                const plansRanked = overduePool.map(r => Number.isFinite(Number(r.plan)) && Number(r.plan) > 0 ? Number(r.plan) : 0);
+                const daysRanked = overduePool.map(r => r.days);
+                const urgent = overduePool.map(r => {
+                    const amount = Number.isFinite(Number(r.plan)) && Number(r.plan) > 0 ? Number(r.plan) : 0;
+                    const score = 0.65 * rankPercentile(amount, plansRanked) + 0.35 * rankPercentile(r.days, daysRanked);
+                    return {...r, priorityScore: score};
+                }).sort((a, b) => b.priorityScore - a.priorityScore || (b.plan || 0) - (a.plan || 0) || b.days - a.days || String(a.w).localeCompare(String(b.w))).slice(0, 5);
+                $('ranking').innerHTML = urgent.length ? urgent.map((r, i) => {
+                    const amount = Number(r.plan) || 0;
+                    const money = Number.isFinite(amount) && amount > 0 ? fmt(amount) : '—';
+                    const high = r.priorityScore >= 70;
+                    const status = badge(high ? 'เร่งด่วน' : 'ติดตาม', high ? 'red' : 'yellow');
+                    return `<div class="rankrow" title="${esc(r.n)} | คะแนนความสำคัญ ${r.priorityScore.toFixed(1)}/100 (มูลค่า 65% + เกินกำหนด 35%)"><span>${i + 1}</span><span class="wbs" title="${esc(r.w)}">${esc(r.w)}</span><strong class="urgent">+${r.days}</strong><span class="rank-money">${money}</span><span>${status}<span class="smallfont" style="display:block;margin-top:3px">คะแนน ${r.priorityScore.toFixed(1)}</span></span></div>`;
+                }).join('') : '<div class="empty">ไม่มีงานเกินกำหนดในตัวกรอง</div>';
                 $('gauge').style.setProperty('--progress', (inv.length ? closed.length / inv.length * 100 : 0) + '%');
                 $('gaugeValue').textContent = closed.length + '/' + inv.length;
-                $('alerts').innerHTML = [['งานกลุ่มลงทุน', inv.length + ' WBS'], ['ปิดแล้ว (CLSD)', closed.length + ' งาน'], ['ใกล้ครบกำหนด ≤ 30 วัน', soon.length + ' งาน'], ['เกินกำหนด', overdue.length + ' งาน'], ['มูลค่าแผนรวม', fmt(inv.reduce( (s, r) => s + (r.plan || 0), 0)) + ' บ.']].map( ([a,b]) => `<div class="alert"><span>${esc(a)}</span><strong>${esc(b)}</strong></div>`).join('');
+                $('alerts').innerHTML = [['งานกลุ่มลงทุน', inv.length + ' WBS'], ['ปิดแล้ว (CLSD)', closed.length + ' งาน'], ['ใกล้ครบกำหนด ≤ 30 วัน', soon.length + ' งาน'], ['เกินกำหนด', overdue.length + ' งาน'], ['มูลค่าแผนรวม (บาท)', fmt(inv.reduce( (s, r) => s + (r.plan || 0), 0))]].map( ([a,b]) => `<div class="alert"><span>${esc(a)}</span><strong>${esc(b)}</strong></div>`).join('');
                 const priority = r => r.st === 'overdue' ? 0 : r.st === 'soon' ? 1 : r.st === 'safe' ? 2 : r.st === 'revenue' ? 3 : r.st === 'closed' ? 4 : 5;
                 const ordered = [...rows].sort( (a, b) => priority(a) - priority(b) || (a.st === 'overdue' ? b.days - a.days : (a.date?.getTime() ?? Infinity) - (b.date?.getTime() ?? Infinity)) || String(a.w).localeCompare(String(b.w)));
                 $('dataRows').innerHTML = ordered.length ? ordered.map( (r, i) => `<tr><td>${i + 1}</td><td style="white-space:nowrap;font-weight:700">${esc(r.w)}</td><td>${esc(r.n)}</td><td>${badge(r.revenue ? 'C02.2 / รายได้' : 'กลุ่มลงทุน / รอตรวจสิทธิ์', r.revenue ? 'blue' : 'purple')}<div class="smallfont">${esc(r.workType)}</div></td><td>${badge(r.s, r.s === 'CLSD' ? 'green' : r.s === 'TECO' ? 'blue' : 'purple')}</td><td>${esc(r.u)}</td><td>${r.revenue ? '—' : (r.year && r.period ? (r.year + 543) + ' / ' + String(r.period).padStart(2, '0') : 'รอข้อมูล AUC')}</td><td>${r.revenue ? '—' : r.date ? dd(r.date) : 'รอข้อมูล AUC'}</td><td>${r.revenue ? '—' : r.s === 'CLSD' ? badge('ปิดแล้ว', 'green') : r.days == null ? badge('รอข้อมูล AUC', 'yellow') : r.days > 0 ? `<span class="urgent">เกิน ${r.days} วัน</span>` : r.days === 0 ? '<span class="coming">ครบวันนี้</span>' : `<span class="${-r.days <= 30 ? 'coming' : 'oktime'}">เหลือ ${-r.days} วัน</span>`}</td><td>${pc(r.material)}</td><td>${pc(r.cost)}</td><td>${fmt(r.plan)}</td><td>${esc(r.owner)}</td><td>${esc(r.issue)}</td></tr>`).join('') : '<tr><td colspan="14" class="empty">ไม่พบรายการที่ตรงกับตัวกรอง</td></tr>';
