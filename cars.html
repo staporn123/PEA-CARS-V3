@@ -478,6 +478,23 @@
             .bar.blue {
                 background: #40b1ee
             }
+            /* V7.9.6: กดกราฟเพื่อกรองตารางราย WBS */
+            #yearbars .yearbar-button {
+                appearance: none; border: 1px solid transparent; border-radius: 7px;
+                background: transparent; color: inherit; padding: 7px 3px;
+                cursor: pointer; font: inherit; text-align: center;
+            }
+            #yearbars .yearbar-button:hover,
+            #yearbars .yearbar-button:focus-visible {
+                background: #f3e9f9; border-color: #a87bbc;
+                outline-offset: 2px;
+            }
+            #yearbars .yearbar-button[aria-pressed="true"] {
+                background: #ede2f6; border-color: #7a2899;
+            }
+            #yearbars .yearbar-button .bar {
+                pointer-events: none;
+            }
 
             .mini4 {
                 display: grid;
@@ -1227,7 +1244,7 @@
             <section class="liveKpiPanel" aria-label="สรุป KPI สดจาก SALRAAN และ COST_RAW">
                 <div class="liveKpiHeader">
                     <div>
-                        <strong>◉ KPI สดจาก Google Sheets (V7.9.5)</strong>
+                        <strong>◉ KPI สดจาก Google Sheets (V7.9.6)</strong>
                         <div class="liveKpiHelp">KPI ราย WBS จาก Google Sheets • กดปุ่ม “อัปเดตข้อมูลทั้งหมด” ด้านบนเพื่ออ่านพร้อม SAP • สถานะและเปอร์เซ็นต์จาก API CARS+ เดิม</div>
                     </div>
                     <button id="loadKpiSummary" type="button" hidden aria-hidden="true" tabindex="-1">อ่าน KPI แยก</button>
@@ -1349,7 +1366,7 @@
                 </section>
                 <aside class="rhs">
                     <section class="card">
-                        <h2>▥ กลุ่มไม่ใช่ C02.2 ตามปีครบกำหนด</h2>
+                        <h2>▥ กลุ่มไม่ใช่ C02.2 ตามปีครบกำหนด <span style="font-size:11px;font-weight:400">(คลิกแท่งเพื่อดูรายชื่อ)</span></h2>
                         <div class="bars" id="yearbars"></div>
                     </section>
                     <section class="card">
@@ -1468,7 +1485,7 @@
             }
             function getRows() {
                 const q = $('search').value.trim().toLowerCase();
-                return allRows.filter(r => ($('group').value === 'all' || r.t === $('group').value) && ($('sap').value === 'all' || r.s === $('sap').value) && ($('stage').value === 'all' || r.u === $('stage').value) && ($('type').value === 'all' || r.workType === $('type').value) && ($('unit').value === 'all' || r.owner === $('unit').value) && ($('due').value === 'all' || (r.date && String(r.date.getUTCFullYear() + 543) === $('due').value)) && ($('deadlineFilter').value === 'all' || r.st === $('deadlineFilter').value) && (!q || [r.w, r.n, r.owner, r.workType, r.issue].join(' ').toLowerCase().includes(q)) && (cardFilter === 'all' || (cardFilter === 'closed' ? r.s === 'CLSD' : cardFilter === 'open' ? r.s !== 'CLSD' : cardFilter === 'revenue' ? r.revenue : cardFilter === 'invest' ? !r.revenue : cardFilter === 'overdue' ? r.st === 'overdue' : cardFilter === 'soon' ? r.st === 'soon' : cardFilter === 'c3' ? r.u === 'C3' : cardFilter === 'ready' ? r.ready && r.s !== 'CLSD' : true)))
+                return allRows.filter(r => ($('group').value === 'all' || r.t === $('group').value) && ($('sap').value === 'all' || r.s === $('sap').value) && ($('stage').value === 'all' || r.u === $('stage').value) && ($('type').value === 'all' || r.workType === $('type').value) && ($('unit').value === 'all' || r.owner === $('unit').value) && ($('due').value === 'all' || ($('due').value === 'missing' ? (!r.revenue && !r.date) : (r.date && String(r.date.getUTCFullYear() + 543) === $('due').value))) && ($('deadlineFilter').value === 'all' || r.st === $('deadlineFilter').value) && (!q || [r.w, r.n, r.owner, r.workType, r.issue].join(' ').toLowerCase().includes(q)) && (cardFilter === 'all' || (cardFilter === 'closed' ? r.s === 'CLSD' : cardFilter === 'open' ? r.s !== 'CLSD' : cardFilter === 'revenue' ? r.revenue : cardFilter === 'invest' ? !r.revenue : cardFilter === 'overdue' ? r.st === 'overdue' : cardFilter === 'soon' ? r.st === 'soon' : cardFilter === 'c3' ? r.u === 'C3' : cardFilter === 'ready' ? r.ready && r.s !== 'CLSD' : true)))
             }
             function tile(label, value, accent, hint, filter) {
                 return `<div class="metric ${filter ? 'focusable' : ''}" style="--accent:${accent}" data-filter="${filter || ''}"><div class="label">${esc(label)}</div><div class="value">${esc(value)}</div><div class="hint">${esc(hint)}</div></div>`
@@ -1524,7 +1541,7 @@
                 );
                 let yrl = [...yr].sort( ([a], [b]) => a.localeCompare(b));
                 let max = Math.max(...yrl.map(x => x[1]), 1);
-                $('yearbars').innerHTML = yrl.length ? yrl.map( ([y,n], i) => `<div class="barbox"><strong>${n} งาน</strong><div class="bar ${i % 2 ? 'blue' : ''}" style="--h:${Math.max(7, n / max * 115)}px"></div><span>${esc(y)}</span></div>`).join('') : '<div class="empty">ไม่พบงานลงทุน</div>';
+                $('yearbars').innerHTML = yrl.length ? yrl.map( ([y,n], i) => `<button type="button" class="barbox yearbar-button" data-due-year="${y === 'ไม่ระบุ' ? 'missing' : esc(y)}" aria-pressed="${$('due').value === (y === 'ไม่ระบุ' ? 'missing' : y)}" title="คลิกเพื่อดูรายชื่อ ${n} งาน ปี ${esc(y)}"><strong>${n} งาน</strong><div class="bar ${i % 2 ? 'blue' : ''}" style="--h:${Math.max(7, n / max * 115)}px"></div><span>${esc(y)}</span></button>`).join('') : '<div class="empty">ไม่พบงานลงทุน</div>';
                 $('incomeMetrics').innerHTML = [['จำนวนงาน', rev.length], ['ปิดแล้ว', rev.filter(r => r.s === 'CLSD').length], ['ยังไม่ปิด', rev.filter(r => r.s !== 'CLSD').length], ['พร้อมปิด', rev.filter(r => r.ready && r.s !== 'CLSD').length]].map( ([label,n]) => `<div class="mini"><span>${esc(label)}</span><strong>${n}</strong><span>งาน</span></div>`).join('');
                 window.__v76Current = ordered;
             }
@@ -1621,7 +1638,7 @@
                 fillSelect('unit', x.map(r => r.owner));
                 fillSelect('stage', x.map(r => r.u));
                 const old = $('due').value;
-                $('due').innerHTML = '<option value="all">ทุกปี</option>' + [...new Set(SAP_ROWS.filter(r => !r.revenue).map(r => String(due(r)?.getUTCFullYear() + 543 || '')))].filter(Boolean).sort().map(v => `<option value="${v}">${v}</option>`).join('');
+                $('due').innerHTML = '<option value="all">ทุกปี</option>' + [...new Set(SAP_ROWS.filter(r => !r.revenue).map(r => due(r) ? String(due(r).getUTCFullYear() + 543) : ''))].filter(Boolean).sort().map(v => `<option value="${v}">${v}</option>`).join('') + '<option value="missing">ไม่ระบุ (รอข้อมูล AUC)</option>';
                 if ([...$('due').options].some(o => o.value === old))
                     $('due').value = old
             }
@@ -1668,6 +1685,27 @@
                 document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('active', x.dataset.tab === 'all'));
                 render()
             }
+            // V7.9.6: คลิกแท่งปีใดหรือ "ไม่ระบุ" เพื่อกรองรายการงานด้านล่าง
+            $('yearbars').addEventListener('click', function(event) {
+                const target = event.target.closest('button[data-due-year]');
+                if (!target) return;
+                const selected = target.dataset.dueYear;
+                const alreadySelected = $('due').value === selected;
+                // ล้างตัวกรองอื่นที่อาจบดบังผลลัพธ์ เพื่อให้เห็นรายชื่อครบตามจำนวนในกราฟ
+                ['type', 'unit', 'sap', 'stage', 'deadlineFilter'].forEach(id => $(id).value = 'all');
+                $('group').value = alreadySelected ? 'all' : 'other';
+                $('due').value = alreadySelected ? 'all' : selected;
+                $('search').value = '';
+                cardFilter = 'all';
+                document.querySelectorAll('[data-tab]').forEach(el =>
+                    el.classList.toggle('active', el.dataset.tab === (alreadySelected ? 'all' : 'other')));
+                render();
+                $('detail').textContent = alreadySelected
+                    ? 'ล้างตัวกรองปีครบกำหนดแล้ว — แสดงทุกงาน'
+                    : '✓ กรองรายชื่อจากกราฟ: ' + (selected === 'missing' ? 'ไม่ระบุปีครบกำหนด (รอข้อมูล AUC)' : 'ปีครบกำหนด ' + selected) +
+                      ' • ' + getRows().length + ' WBS • สามารถส่งออก CSV ตามตัวกรองได้';
+                $('dataRows').closest('.card').scrollIntoView({behavior:'smooth',block:'start'});
+            });
             $('reset').addEventListener('click', reset);
             document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => {
                 document.querySelectorAll('[data-tab]').forEach(b => b.classList.remove('active'));
