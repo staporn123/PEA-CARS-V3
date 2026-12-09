@@ -2371,26 +2371,12 @@ function renderDocumentDetail(documentDetail) {
       <br>
 
       <div class="checklist-actions">
-        <button type="button" onclick="setAllChecklistStatus('ครบ')">
-          ✅ ติ๊กครบทั้งหมด
+        <button type="button" onclick="openChecklistEditorWebApp('${escapeAttr(wbs)}')" style="background:#16a34a;color:#fff;font-weight:700">
+          🔐 เปิด Web App เพื่อแก้ไข / บันทึก Checklist
         </button>
-
-        <button type="button" onclick="setAllChecklistStatus('ยังไม่ตรวจ')">
-          ↩️ กลับเป็นยังไม่ตรวจ
-        </button>
-
-        <button type="button" onclick="toggleChecklistEdit()">
-          🔍 เปิดตรวจเช็ค / แก้ไข
-        </button>
-
-        <button type="button" onclick="saveDocumentChecklistFromModal('${escapeAttr(wbs)}')">
-          💾 บันทึก Checklist
-        </button>
-
         <button type="button" onclick="exportExcel()">
           📊 Export Excel
         </button>
-
         <button type="button" onclick="exportProjectPdf('${escapeAttr(wbs)}')">
           📄 Export PDF Checklist
         </button>
@@ -2399,59 +2385,50 @@ function renderDocumentDetail(documentDetail) {
   `;
 }
 
-async function saveDocumentChecklistFromModal(wbs) {
-  try {
-    setChecklistControlsEnabled(true);
-
-    const selects = document.querySelectorAll(".doc-status-select");
-    const remarks = document.querySelectorAll(".doc-remark-input");
-
-    const remarkMap = {};
-    remarks.forEach(function (input) {
-      remarkMap[String(input.dataset.row)] = input.value || "";
-    });
-
-    const items = Array.from(selects).map(function (select) {
-      const row = Number(select.dataset.row || 0);
-
-      return {
-        row: row,
-        status: select.value,
-        remark: remarkMap[String(row)] || "",
-        auditor: "GitHub Web",
-        missingQty: select.value === "ขาด" ? 1 : 0
-      };
-    }).filter(function (item) {
-      return item.row && item.row >= 2;
-    });
-
-    if (!items.length) {
-      alert("ไม่พบรายการเอกสารสำหรับบันทึก");
-      return;
-    }
-
-    const ok = confirm("ยืนยันบันทึก Checklist จำนวน " + items.length + " รายการ?");
-    if (!ok) return;
-
-    const result = await apiAction("savechecklist", { items: JSON.stringify(items) });
-
-    if (result && result.success === false) {
-      alert("บันทึกไม่สำเร็จ: " + (result.message || ""));
-      return;
-    }
-
-    detailCache.delete(normalizeKey(wbs));
-    clearFrontendCache();
-
-    alert("บันทึก Checklist สำเร็จ");
-
-    closeModal();
-    await loadAllData({ forceRefresh: true });
-
-  } catch (err) {
-    console.error(err);
-    alert("บันทึก Checklist ไม่สำเร็จ: " + err.message);
+// PEA CARS+ CHECKLIST LINK V1 — GitHub Pages อ่านอย่างเดียว
+// ไม่ส่งข้อมูลแก้ไขผ่าน Public JSONP API ซึ่งถูกป้องกันไว้โดยตั้งใจ
+function openChecklistEditorWebApp(wbs) {
+  const key = String(wbs || (selectedProject && selectedProject.wbs) || "").trim();
+  if (!key) {
+    alert("ไม่พบหมายเลขงาน WBS");
+    return;
   }
+
+  let destination;
+  try {
+    destination = new URL(getApiUrl());
+    if (destination.protocol !== "https:" ||
+        destination.hostname !== "script.google.com" ||
+        !/^\/macros\/s\/[^/]+\/exec\/?$/.test(destination.pathname)) {
+      throw new Error("URL ของ Google Apps Script Web App ไม่ถูกต้อง");
+    }
+  } catch (err) {
+    alert("ไม่พบลิงก์ Web App ที่ถูกต้อง: " + err.message);
+    return;
+  }
+
+  // ส่ง WBS ไว้ใน URL เพื่อรองรับ deep-link ภายหลัง
+  // Web App เดิมยังไม่ได้ยืนยันว่ารับพารามิเตอร์นี้และเปิด WBS อัตโนมัติ
+  destination.search = "";
+  destination.searchParams.set("wbs", key);
+  const popup = window.open(destination.href, "_blank", "noopener,noreferrer");
+
+  // ช่วยให้ผู้ใช้ค้นหา WBS ใน Web App ได้ทันที โดยไม่ต้องพิมพ์เอง
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(key).catch(function () {});
+    }
+  } catch (err) {}
+
+  alert("เปิด Web App สำหรับบันทึก Checklist แล้ว\n" +
+        "WBS: " + key + "\n\n" +
+        "หาก Web App ไม่เปิดงานนี้อัตโนมัติ ให้ค้นหารหัส WBS นี้ใน Web App ก่อนแก้ไข\n" +
+        "การแก้ไขบน GitHub Pages ถูกปิดไว้เพื่อความปลอดภัย");
+}
+
+// เผื่อมีโค้ดเก่าเรียกปุ่มบันทึกโดยตรง ให้พาไป Web App แทนเสมอ
+function saveDocumentChecklistFromModal(wbs) {
+  openChecklistEditorWebApp(wbs);
 }
 
 function toggleChecklistEdit() {
@@ -3496,64 +3473,9 @@ if (typeof window !== "undefined") {
     return init;
   }
 
-  async function v554bSaveDocumentChecklistFromModal_(wbs) {
-    try {
-      if (typeof setChecklistControlsEnabled === "function") setChecklistControlsEnabled(true);
-
-      var selects = document.querySelectorAll(".doc-status-select");
-      var remarks = document.querySelectorAll(".doc-remark-input");
-      var remarkMap = {};
-
-      remarks.forEach(function (input) {
-        remarkMap[String(input.dataset.row)] = input.value || "";
-      });
-
-      var items = Array.from(selects).map(function (select) {
-        var row = Number(select.dataset.row || 0);
-        return {
-          row: row,
-          status: select.value,
-          remark: remarkMap[String(row)] || "",
-          auditor: "GitHub Web",
-          missingQty: select.value === "ขาด" ? 1 : 0
-        };
-      }).filter(function (item) {
-        return item.row && item.row >= 2;
-      });
-
-      if (!items.length) {
-        alert("ไม่พบรายการเอกสารสำหรับบันทึก");
-        return;
-      }
-
-      if (!confirm("ยืนยันบันทึก Checklist จำนวน " + items.length + " รายการ?")) return;
-
-      v554bSetStatus_("", "💾 กำลังบันทึก Checklist...");
-      var result = await v554bApiActionRetry_("savechecklist", { items: JSON.stringify(items) }, 2);
-
-      if (result && result.success === false) {
-        alert("บันทึกไม่สำเร็จ: " + (result.message || ""));
-        return;
-      }
-
-      if (typeof detailCache !== "undefined" && detailCache && detailCache.delete && typeof normalizeKey === "function") {
-        detailCache.delete(normalizeKey(wbs));
-      }
-
-      var updatedProject = result.updatedProject || result.project ||
-        (result.snapshotMiniUpdate && (result.snapshotMiniUpdate.updatedProject || result.snapshotMiniUpdate.project)) || null;
-
-      var updatedInit = v554bReplaceProjectInCache_(wbs, updatedProject);
-      if (typeof closeModal === "function") closeModal();
-
-      if (updatedInit) v554bApplyInit_(updatedInit, { background: true });
-
-      alert("บันทึก Checklist สำเร็จ");
-      v554bRefreshInitInBackground_();
-    } catch (err) {
-      console.error(err);
-      alert("บันทึก Checklist ไม่สำเร็จ: " + err.message);
-    }
+  // ปิดการส่ง savechecklist ผ่าน Public API ในเวอร์ชัน Offline Cache ด้วย
+  function v554bSaveDocumentChecklistFromModal_(wbs) {
+    openChecklistEditorWebApp(wbs);
   }
 
   // ปรับให้ timeout ไม่ต่ำเกินไป แต่ไม่รอนานเกินบนมือถือ
@@ -3600,4 +3522,3 @@ if (typeof window !== "undefined") {
   v554bInjectStyle_();
   console.log("PEA CARS+", V554B_VERSION, "loaded");
 })();
-
