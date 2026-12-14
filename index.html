@@ -10,6 +10,55 @@
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
+  <!-- KPI & Revenue shortcut: อยู่ติดแถบข้อมูลล่าสุด ไม่ลอยทับช่องค้นหา -->
+  <style>
+    .cars-header-shortcuts {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .cars-header-shortcuts #lastUpdate { margin-top: 0; }
+    #cars-kpi-shortcut {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 6px 13px 6px 8px;
+      border: 1px solid rgba(78, 204, 255, .75);
+      border-radius: 12px;
+      background: linear-gradient(115deg, #153d83 0%, #5240c9 65%, #7135bc 100%);
+      color: #ffffff;
+      text-decoration: none;
+      box-shadow: 0 4px 18px rgba(52, 152, 255, .24);
+      font-family: Tahoma, Arial, sans-serif;
+      white-space: nowrap;
+      transition: transform .16s ease, box-shadow .16s ease;
+    }
+    #cars-kpi-shortcut:hover, #cars-kpi-shortcut:focus-visible {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 22px rgba(52, 152, 255, .42);
+    }
+    .cars-kpi-chart-icon {
+      display: inline-grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: rgba(12, 27, 74, .52);
+      flex: 0 0 auto;
+    }
+    .cars-kpi-shortcut-text { display: flex; flex-direction: column; gap: 2px; line-height: 1.15; }
+    .cars-kpi-shortcut-text strong { font-size: 13px; font-weight: 800; }
+    .cars-kpi-shortcut-text small { color: #daecff; font-size: 10px; }
+    .cars-kpi-shortcut-arrow { font-size: 17px; font-weight: 700; margin-left: 4px; }
+    @media (max-width: 760px) {
+      .cars-header-shortcuts { align-items: flex-start; gap: 8px; }
+      #cars-kpi-shortcut { min-height: 41px; }
+    }
+  </style>
+
   <!-- V5.5.7B Material Return UI Patch -->
   <style>
     .material-return-ui-patch-card {
@@ -132,7 +181,22 @@
         <div>
           <h2 id="pageTitle">Dashboard</h2>
           <p>PEA Construction Audit & Readiness System</p>
-          <div id="lastUpdate" class="last-update-chip">🕘 กำลังตรวจสอบข้อมูลล่าสุด...</div>
+          <div class="cars-header-shortcuts">
+            <div id="lastUpdate" class="last-update-chip">🕘 กำลังตรวจสอบข้อมูลล่าสุด...</div>
+            <!-- KPI & Revenue: เปิดหน้า cars.html ในแท็บเดิม -->
+            <a href="./cars.html" id="cars-kpi-shortcut" title="เปิด Dashboard KPI & Revenue V7.9.8" aria-label="เปิดแดชบอร์ด KPI และรายได้">
+              <span class="cars-kpi-chart-icon" aria-hidden="true">
+                <svg viewBox="0 0 30 30" width="26" height="26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="3" y="17" width="5" height="10" rx="1.5" fill="#4dd6ff"/>
+                  <rect x="12" y="11" width="5" height="16" rx="1.5" fill="#c2eeff"/>
+                  <rect x="21" y="5" width="5" height="22" rx="1.5" fill="#ffda70"/>
+                  <path d="M3.5 12.5 11 7l6.5 2 8-6" stroke="#bdf9ec" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="cars-kpi-shortcut-text"><strong>KPI &amp; Revenue</strong><small>แดชบอร์ดวิเคราะห์งาน</small></span>
+              <span class="cars-kpi-shortcut-arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
         </div>
 
         <div class="top-actions">
@@ -657,34 +721,5 @@
       };
     })();
   </script>
-  
-<!-- PEA CARS+ KPI Dashboard Shortcut -->
-<a
-  href="./cars.html"
-  id="cars-kpi-shortcut"
-  title="เปิด Dashboard KPI & Revenue"
-  style="
-    position: fixed;
-    top: 105px;
-    right: 310px;
-    z-index: 99999;
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    padding: 10px 17px;
-    border: 1px solid #49c9ff;
-    border-radius: 12px;
-    background: linear-gradient(110deg,#233b93,#7134db);
-    color: #fff;
-    font: 700 13px Arial,sans-serif;
-    text-decoration: none;
-    box-shadow: 0 4px 20px #22b8ff55;
-  "
->
-  <span style="font-size:20px">📊</span>
-  <span>KPI & Revenue</span>
-  <span>↗</span>
-</a>
-
 </body>
 </html>
