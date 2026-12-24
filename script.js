@@ -2772,36 +2772,39 @@ async function exportProjectPdf(wbs) {
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Document Checklist - ${escapeHtml(key)}</title>
 <style>
-@page{size:A4 portrait;margin:8mm}
+@page{size:A4 portrait;margin:7mm}
 *{box-sizing:border-box}
-body{margin:0;background:#edf2f7;color:#1c2736;font-family:Tahoma,'Noto Sans Thai',Arial,sans-serif;font-size:9px}
-.sheet{width:194mm;margin:14px auto;padding:7mm;background:#fff;box-shadow:0 4px 20px #0002}
-header{display:flex;justify-content:space-between;align-items:start;gap:10px;border-bottom:2px solid #5b217e;padding-bottom:5px;margin-bottom:6px}
-h1{font-size:14px;color:#5b217e;margin:0 0 3px}h2{font-size:10px;margin:6px 0 4px}
-.muted{color:#64748b}.subtitle{font-size:8px}.stamp{font-size:8px;white-space:nowrap}
-.meta{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin:6px 0}
-.meta>div{min-width:0;display:flex;gap:4px;align-items:baseline;border-bottom:1px dotted #d8dee9;padding:2px 0;font-size:8.2px}
-.meta .muted{flex:none;min-width:52px}.meta strong{font-weight:700;overflow-wrap:anywhere}
-.summary{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.chip{padding:3px 5px;background:#f4f0f8;border:1px solid #e4d9ec;border-radius:4px;font-size:8px;font-weight:bold}
-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8px;line-height:1.15}
-th,td{border:1px solid #cbd5e1;padding:2px 3px;vertical-align:top;overflow-wrap:anywhere;word-break:normal}
-th{background:#ede6f5;color:#44215e;text-align:left;font-weight:700}
-.center{text-align:center}tbody tr:nth-child(even){background:#fafbfc}
-.auditor-signature{margin:8px 0 0 auto;width:62%;text-align:right;font-size:8.5px;line-height:1.4}
-footer{font-size:7px;color:#64748b;border-top:1px solid #d6deea;margin-top:6px;padding-top:4px}
-.print-actions{max-width:194mm;margin:16px auto 0;display:flex;gap:10px;align-items:center;font-size:12px}
-.print-actions button{background:#662382;color:#fff;border:0;border-radius:8px;padding:10px 15px;font-weight:bold;cursor:pointer}
+html{font-synthesis:none}
+body{margin:0;background:#eaf0f8;color:#172336;font-family:Tahoma,'Noto Sans Thai',Arial,sans-serif;font-size:11px}
+.sheet{width:196mm;margin:18px auto;padding:8mm;background:#fff;box-shadow:0 6px 24px #0002;border-radius:8px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:9px;border-bottom:2px solid #54237f;padding-bottom:8px;margin-bottom:9px}
+h1{font-size:18px;line-height:1.3;color:#54237f;margin:0 0 3px;font-weight:800}
+h2{font-size:11.5px;margin:9px 0 6px;color:#293648}
+.muted{color:#596879}.subtitle{font-size:10px;color:#53647c}.stamp{font-size:9px;white-space:nowrap;color:#526178;padding-top:3px}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;margin:7px 0 9px}
+.meta>div{min-width:0;display:flex;gap:6px;align-items:baseline;border-bottom:1px dotted #d3dce7;padding:3px 0;font-size:10px;line-height:1.3}
+.meta .muted{flex:none;min-width:70px}.meta strong{font-weight:700;overflow-wrap:anywhere}
+.summary{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 9px}
+.chip{padding:4px 7px;background:#f1edf8;border:1px solid #ddd4ec;border-radius:5px;font-size:9.5px;font-weight:700;color:#43216b}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10.3px;line-height:1.26}
+th,td{border:1px solid #bdc9d8;padding:4px 4px;vertical-align:middle;overflow-wrap:anywhere;word-break:normal}
+th{background:#ebe4f5;color:#40215b;text-align:left;font-weight:800;padding-top:5px;padding-bottom:5px}
+.center{text-align:center}tbody tr:nth-child(even){background:#f8fafc}
+.auditor-signature{margin:10px 0 0 auto;width:65%;text-align:right;font-size:10px;line-height:1.5;padding-top:4px}
+footer{font-size:8.5px;color:#64748b;border-top:1px solid #d6deea;margin-top:7px;padding-top:5px;line-height:1.35}
+.print-actions{max-width:196mm;margin:16px auto 0;display:flex;gap:10px;align-items:center;font-size:12px}
+.print-actions button{background:#662382;color:#fff;border:0;border-radius:8px;padding:11px 16px;font-weight:700;cursor:pointer}
 .print-actions span{color:#475569}
 @media print{
-  html,body{width:auto!important;background:#fff!important;margin:0!important;padding:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .sheet{width:194mm!important;max-width:none!important;margin:0!important;padding:0!important;box-shadow:none!important;overflow:visible!important}
-  .print-actions{display:none!important}
-  thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}
-  .auditor-signature,footer{break-inside:avoid;page-break-inside:avoid}
+ html,body{width:auto!important;background:#fff!important;margin:0!important;padding:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .sheet{width:196mm!important;max-width:none!important;margin:0!important;padding:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
+ .print-actions{display:none!important}
+ thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}
+ .auditor-signature,footer{break-inside:avoid;page-break-inside:avoid}
 }
-@media screen and (max-width:750px){.sheet{max-width:100%;width:auto;margin:10px;padding:10px}.print-actions{padding:0 10px}table{font-size:7px}}
+@media screen and (max-width:750px){.sheet{max-width:100%;width:auto;margin:10px;padding:10px}.print-actions{padding:0 10px;flex-wrap:wrap}table{font-size:9px}}
 </style></head><body>
-<div class="print-actions"><button type="button" onclick="printChecklistOnePage()">🖨️ พิมพ์ / Save as PDF (1 หน้า)</button><span>A4 แนวตั้ง • 1 หน้า • ถ้ายาวเกิน ระบบจะย่ออัตโนมัติก่อนพิมพ์</span></div>
+<div class="print-actions"><button type="button" onclick="printChecklistOnePage()">🖨️ พิมพ์ / Save as PDF (1 หน้า)</button><span>A4 แนวตั้ง • จัดตัวอักษรให้อ่านง่ายขึ้น • รองรับ 23 รายการ</span></div>
 <div class="sheet" id="checklistPrintSheet">
 <header><div><h1>PEA CARS+ | รายงานตรวจสอบเอกสาร</h1><div class="subtitle">Document Checklist • กระดาษ A4 แนวตั้ง 1 หน้า</div></div><div class="stamp">ออกรายงาน ${escapeHtml(exportStamp)}</div></header>
 <div class="meta">
@@ -2812,14 +2815,14 @@ ${summaryField("สถานะ SAP / User",(p.systemStatus || "-") + " / " + (p
 </div>
 <div class="summary"><span class="chip">ทั้งหมด ${count} รายการ</span><span class="chip">ครบ ${passed}</span><span class="chip">ไม่เกี่ยวข้อง ${exempt}</span><span class="chip">ขาด ${missing}</span><span class="chip">ยังไม่ตรวจ ${pending}</span></div>
 <h2>ผลการตรวจเอกสาร (23 รายการตามข้อมูลจริง)</h2>
-<table><colgroup><col style="width:5%"><col style="width:12%"><col style="width:48%"><col style="width:10%"><col style="width:10%"><col style="width:15%"></colgroup>
+<table><colgroup><col style="width:5%"><col style="width:12%"><col style="width:49%"><col style="width:10%"><col style="width:10%"><col style="width:14%"></colgroup>
 <thead><tr><th>#</th><th>DocCode</th><th>รายการเอกสาร</th><th>สถานะ</th><th>จำเป็น</th><th>หมายเหตุ</th></tr></thead>
 <tbody>${rows || '<tr><td colspan="6">ไม่พบรายการเอกสาร</td></tr>'}</tbody></table>
 <section class="auditor-signature"><div><strong>ผู้ตรวจเอกสาร:</strong> ${escapeHtml(auditorName)}</div><div><strong>วันที่ตรวจและบันทึก:</strong> ${escapeHtml(auditDate)}</div></section>
 <footer>ข้อมูลผู้ตรวจและวันที่ตรวจนำมาจาก DOCUMENT_AUDIT ตามที่บันทึกในระบบ • รายงานนี้ไม่ได้ลงลายมือชื่ออิเล็กทรอนิกส์ • ไม่แก้ไข Google Sheets</footer>
 </div>
 <script>
-// ฟิตเนื้อหาลงในความสูงพื้นที่พิมพ์ A4 281 มม. โดยใช้ zoom ใน Chromium
+// ฟิตตามความสูงกระดาษ A4 แนวตั้ง: เพิ่มความชัดเจนก่อน แล้วค่อยลด scale เท่าที่จำเป็น
 function printChecklistOnePage(){
   var sheet=document.getElementById('checklistPrintSheet');
   if(!sheet)return window.print();
@@ -2829,10 +2832,10 @@ function printChecklistOnePage(){
   var maxHeight=probe.getBoundingClientRect().height;
   probe.remove();
   sheet.style.zoom='1';
-  // ความสูง content ไม่รวม margin นอก sheet; page margins จะถูกตั้งจาก @page
+  // ความสูง content ไม่รวม margin นอก sheet; ระยะขอบกำหนดใน @page
   var contentHeight=sheet.scrollHeight;
   if(contentHeight>maxHeight){
-    var scale=Math.max(0.45,Math.min(1,(maxHeight-8)/contentHeight));
+    var scale=Math.max(0.58,Math.min(1,(maxHeight-6)/contentHeight));
     sheet.style.zoom=String(scale);
   }
   window.requestAnimationFrame(function(){window.requestAnimationFrame(function(){window.print();});});
