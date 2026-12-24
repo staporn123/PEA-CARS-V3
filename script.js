@@ -2692,17 +2692,163 @@ async function exportExcel() {
   }
 }
 
+// V5.5.11 — PDF Checklist A4 PORTRAIT ONE PAGE: ใช้ข้อมูลอ่านอย่างเดียวจาก documentdetail
+// ไม่เรียก exportpdf บน Public API ซึ่งถูกปิดไว้เพื่อความปลอดภัย
 async function exportProjectPdf(wbs) {
-  try {
-    const result = await apiAction("exportpdf", { wbs: wbs });
+  const key = String(wbs || (selectedProject && selectedProject.wbs) || "").trim();
+  if (!key) {
+    alert("ไม่พบ WBS สำหรับออกรายงาน Checklist");
+    return;
+  }
 
-    if (result && result.url) {
-      window.open(result.url, "_blank");
-    } else {
-      alert("ไม่พบลิงก์ Export PDF");
+  // เปิดแท็บทันทีจากการกดปุ่ม เพื่อไม่ให้ Browser บล็อก popup หลัง await
+  const printWindow = window.open("", "_blank");
+  if (!printWindow) {
+    alert("เบราว์เซอร์บล็อกหน้าพิมพ์ กรุณาอนุญาต Pop-ups สำหรับเว็บไซต์นี้แล้วลองใหม่");
+    return;
+  }
+
+  const showMessage = function (message) {
+    if (printWindow.closed) return;
+    printWindow.document.open();
+    printWindow.document.write('<!doctype html><html lang="th"><head><meta charset="utf-8"><title>Checklist ' +
+      escapeHtml(key) + '</title><style>body{font:15px Tahoma,Arial,sans-serif;padding:28px;color:#172033}p{line-height:1.7}</style></head><body><h2>PEA CARS+ — Document Checklist</h2><p>' +
+      escapeHtml(message) + '</p></body></html>');
+    printWindow.document.close();
+  };
+  showMessage("กำลังโหลดข้อมูลเอกสารล่าสุดสำหรับ WBS " + key + " ...");
+
+  try {
+    // อ่านข้อมูลล่าสุด แทนการใช้ค่าจาก DOM ที่อาจยังโหลดไม่เสร็จ
+    const raw = await apiAction("documentdetail", { wbs: key });
+    const info = unwrapObject(raw);
+    if (!info || !Array.isArray(info.items)) {
+      throw new Error("API documentdetail ไม่ส่งรายการเอกสารกลับมา");
     }
+    if (info.wbs && normalizeKey(info.wbs) !== normalizeKey(key)) {
+      throw new Error("WBS ที่ได้รับจาก API ไม่ตรงกับงานที่เลือก");
+    }
+    if (printWindow.closed) return;
+
+    const items = info.items;
+    const project = (selectedProject && normalizeKey(selectedProject.wbs) === normalizeKey(key))
+      ? selectedProject : getProjectFromLocal(key);
+    const p = project || {};
+    const count = items.length;
+    const passed = items.filter(function (x) { return String(x.status || "").trim() === "ครบ"; }).length;
+    const exempt = items.filter(function (x) { return String(x.status || "").trim() === "ไม่เกี่ยวข้อง"; }).length;
+    const missing = items.filter(function (x) { return String(x.status || "").trim() === "ขาด"; }).length;
+    const pending = items.filter(function (x) { return !["ครบ", "ไม่เกี่ยวข้อง", "ขาด"].includes(String(x.status || "").trim()); }).length;
+    // ดึงชื่อผู้ตรวจจากรายการ Checklist จริง โดยไม่สมมติชื่อขึ้นเอง
+    const auditors = Array.from(new Set(items.map(function (x) {
+      return String(x.auditor || x.inspector || "").trim();
+    }).filter(Boolean)));
+    const auditorName = auditors.length ? auditors.join(", ") : "ยังไม่มีข้อมูลผู้ตรวจ";
+    // ใช้วันที่ที่บันทึกจริงลง DOCUMENT_AUDIT (auditDate) ไม่ใช่วันที่กด Export หรือวันที่เครื่อง
+    // Backend ส่ง auditDate เป็นข้อความแสดงผล จึงแสดงค่าที่บันทึกไว้ตรง ๆ เพื่อไม่แปลงปี พ.ศ. ซ้ำ
+    const auditRecords = items.map(function (x) {
+      return { name: String(x.auditor || x.inspector || "").trim(), date: String(x.auditDate || "").trim() };
+    }).filter(function (x) { return x.date; });
+    // เมื่อบันทึก Checklist ครบชุด ทุกแถวจะมีวันที่เดียวกัน; ถ้าเคยตรวจต่างรอบ ให้เลือกแถวล่าสุดที่มีข้อมูล
+    const auditDate = auditRecords.length ? auditRecords[auditRecords.length - 1].date : "ยังไม่มีข้อมูลวันที่ตรวจ";
+    const exportStamp = new Date().toLocaleString("th-TH", { timeZone: "Asia/Bangkok", dateStyle: "medium", timeStyle: "short" });
+    const summaryField = function (label, value) {
+      return '<div><span class="muted">' + escapeHtml(label) + '</span><strong>' + escapeHtml(value ?? "-") + '</strong></div>';
+    };
+    // แบบ 1 หน้า: ชื่อผู้ตรวจแสดงในหัวรายงานและช่องลงชื่อ ไม่กินพื้นที่ในทุกแถว
+    const rows = items.map(function (x, i) {
+      const status = String(x.status || "ยังไม่ตรวจ");
+      const noteParts = [x.otherDoc, x.remark].filter(function (v) {
+        return v !== null && v !== undefined && String(v).trim();
+      });
+      return '<tr><td class="center">' + (i + 1) + '</td>' +
+        '<td>' + escapeHtml(x.docCode || "-") + '</td>' +
+        '<td>' + escapeHtml(x.documentName || x.docName || "-") + '</td>' +
+        '<td class="center">' + escapeHtml(status) + '</td>' +
+        '<td class="center">' + escapeHtml(x.required || "-") + '</td>' +
+        '<td>' + escapeHtml(noteParts.join(" / ") || "-") + '</td></tr>';
+    }).join("");
+    const html = `<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Document Checklist - ${escapeHtml(key)}</title>
+<style>
+@page{size:A4 portrait;margin:8mm}
+*{box-sizing:border-box}
+body{margin:0;background:#edf2f7;color:#1c2736;font-family:Tahoma,'Noto Sans Thai',Arial,sans-serif;font-size:9px}
+.sheet{width:194mm;margin:14px auto;padding:7mm;background:#fff;box-shadow:0 4px 20px #0002}
+header{display:flex;justify-content:space-between;align-items:start;gap:10px;border-bottom:2px solid #5b217e;padding-bottom:5px;margin-bottom:6px}
+h1{font-size:14px;color:#5b217e;margin:0 0 3px}h2{font-size:10px;margin:6px 0 4px}
+.muted{color:#64748b}.subtitle{font-size:8px}.stamp{font-size:8px;white-space:nowrap}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin:6px 0}
+.meta>div{min-width:0;display:flex;gap:4px;align-items:baseline;border-bottom:1px dotted #d8dee9;padding:2px 0;font-size:8.2px}
+.meta .muted{flex:none;min-width:52px}.meta strong{font-weight:700;overflow-wrap:anywhere}
+.summary{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.chip{padding:3px 5px;background:#f4f0f8;border:1px solid #e4d9ec;border-radius:4px;font-size:8px;font-weight:bold}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8px;line-height:1.15}
+th,td{border:1px solid #cbd5e1;padding:2px 3px;vertical-align:top;overflow-wrap:anywhere;word-break:normal}
+th{background:#ede6f5;color:#44215e;text-align:left;font-weight:700}
+.center{text-align:center}tbody tr:nth-child(even){background:#fafbfc}
+.auditor-signature{margin:8px 0 0 auto;width:62%;text-align:right;font-size:8.5px;line-height:1.4}
+footer{font-size:7px;color:#64748b;border-top:1px solid #d6deea;margin-top:6px;padding-top:4px}
+.print-actions{max-width:194mm;margin:16px auto 0;display:flex;gap:10px;align-items:center;font-size:12px}
+.print-actions button{background:#662382;color:#fff;border:0;border-radius:8px;padding:10px 15px;font-weight:bold;cursor:pointer}
+.print-actions span{color:#475569}
+@media print{
+  html,body{width:auto!important;background:#fff!important;margin:0!important;padding:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sheet{width:194mm!important;max-width:none!important;margin:0!important;padding:0!important;box-shadow:none!important;overflow:visible!important}
+  .print-actions{display:none!important}
+  thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}
+  .auditor-signature,footer{break-inside:avoid;page-break-inside:avoid}
+}
+@media screen and (max-width:750px){.sheet{max-width:100%;width:auto;margin:10px;padding:10px}.print-actions{padding:0 10px}table{font-size:7px}}
+</style></head><body>
+<div class="print-actions"><button type="button" onclick="printChecklistOnePage()">🖨️ พิมพ์ / Save as PDF (1 หน้า)</button><span>A4 แนวตั้ง • 1 หน้า • ถ้ายาวเกิน ระบบจะย่ออัตโนมัติก่อนพิมพ์</span></div>
+<div class="sheet" id="checklistPrintSheet">
+<header><div><h1>PEA CARS+ | รายงานตรวจสอบเอกสาร</h1><div class="subtitle">Document Checklist • กระดาษ A4 แนวตั้ง 1 หน้า</div></div><div class="stamp">ออกรายงาน ${escapeHtml(exportStamp)}</div></header>
+<div class="meta">
+${summaryField("WBS",key)}${summaryField("ชื่องาน",p.jobName || p.name || "-")}
+${summaryField("ผู้รับผิดชอบ",p.owner || "-")}${summaryField("จังหวัด",p.province || "-")}
+${summaryField("ผู้ตรวจเอกสาร",auditorName)}${summaryField("วันที่ตรวจและบันทึก",auditDate)}
+${summaryField("สถานะ SAP / User",(p.systemStatus || "-") + " / " + (p.userStatus || "-"))}
+</div>
+<div class="summary"><span class="chip">ทั้งหมด ${count} รายการ</span><span class="chip">ครบ ${passed}</span><span class="chip">ไม่เกี่ยวข้อง ${exempt}</span><span class="chip">ขาด ${missing}</span><span class="chip">ยังไม่ตรวจ ${pending}</span></div>
+<h2>ผลการตรวจเอกสาร (23 รายการตามข้อมูลจริง)</h2>
+<table><colgroup><col style="width:5%"><col style="width:12%"><col style="width:48%"><col style="width:10%"><col style="width:10%"><col style="width:15%"></colgroup>
+<thead><tr><th>#</th><th>DocCode</th><th>รายการเอกสาร</th><th>สถานะ</th><th>จำเป็น</th><th>หมายเหตุ</th></tr></thead>
+<tbody>${rows || '<tr><td colspan="6">ไม่พบรายการเอกสาร</td></tr>'}</tbody></table>
+<section class="auditor-signature"><div><strong>ผู้ตรวจเอกสาร:</strong> ${escapeHtml(auditorName)}</div><div><strong>วันที่ตรวจและบันทึก:</strong> ${escapeHtml(auditDate)}</div></section>
+<footer>ข้อมูลผู้ตรวจและวันที่ตรวจนำมาจาก DOCUMENT_AUDIT ตามที่บันทึกในระบบ • รายงานนี้ไม่ได้ลงลายมือชื่ออิเล็กทรอนิกส์ • ไม่แก้ไข Google Sheets</footer>
+</div>
+<script>
+// ฟิตเนื้อหาลงในความสูงพื้นที่พิมพ์ A4 281 มม. โดยใช้ zoom ใน Chromium
+function printChecklistOnePage(){
+  var sheet=document.getElementById('checklistPrintSheet');
+  if(!sheet)return window.print();
+  var probe=document.createElement('div');
+  probe.style.cssText='position:absolute;visibility:hidden;pointer-events:none;height:281mm;width:1px';
+  document.body.appendChild(probe);
+  var maxHeight=probe.getBoundingClientRect().height;
+  probe.remove();
+  sheet.style.zoom='1';
+  // ความสูง content ไม่รวม margin นอก sheet; page margins จะถูกตั้งจาก @page
+  var contentHeight=sheet.scrollHeight;
+  if(contentHeight>maxHeight){
+    var scale=Math.max(0.45,Math.min(1,(maxHeight-8)/contentHeight));
+    sheet.style.zoom=String(scale);
+  }
+  window.requestAnimationFrame(function(){window.requestAnimationFrame(function(){window.print();});});
+}
+window.addEventListener('afterprint',function(){
+  var sheet=document.getElementById('checklistPrintSheet');if(sheet)sheet.style.zoom='1';
+});
+</script>
+</body></html>`;
+    printWindow.document.open();
+    printWindow.document.write(html);
+    printWindow.document.close();
+    printWindow.focus();
   } catch (err) {
-    alert("Export PDF ไม่สำเร็จ: " + err.message);
+    console.error("PEA CARS+ PDF Checklist print failed", err);
+    showMessage("สร้างหน้าพิมพ์ Checklist ไม่สำเร็จ: " + (err && err.message ? err.message : String(err)) + " — กรุณาตรวจการเชื่อมต่อ API แล้วลองใหม่");
   }
 }
 
