@@ -2775,36 +2775,43 @@ async function exportProjectPdf(wbs) {
 @page{size:A4 portrait;margin:7mm}
 *{box-sizing:border-box}
 html{font-synthesis:none}
-body{margin:0;background:#eaf0f8;color:#172336;font-family:Tahoma,'Noto Sans Thai',Arial,sans-serif;font-size:11px}
-.sheet{width:196mm;margin:18px auto;padding:8mm;background:#fff;box-shadow:0 6px 24px #0002;border-radius:8px}
-header{display:flex;justify-content:space-between;align-items:flex-start;gap:9px;border-bottom:2px solid #54237f;padding-bottom:8px;margin-bottom:9px}
-h1{font-size:18px;line-height:1.3;color:#54237f;margin:0 0 3px;font-weight:800}
-h2{font-size:11.5px;margin:9px 0 6px;color:#293648}
-.muted{color:#596879}.subtitle{font-size:10px;color:#53647c}.stamp{font-size:9px;white-space:nowrap;color:#526178;padding-top:3px}
-.meta{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;margin:7px 0 9px}
-.meta>div{min-width:0;display:flex;gap:6px;align-items:baseline;border-bottom:1px dotted #d3dce7;padding:3px 0;font-size:10px;line-height:1.3}
-.meta .muted{flex:none;min-width:70px}.meta strong{font-weight:700;overflow-wrap:anywhere}
-.summary{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 9px}
-.chip{padding:4px 7px;background:#f1edf8;border:1px solid #ddd4ec;border-radius:5px;font-size:9.5px;font-weight:700;color:#43216b}
-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10.3px;line-height:1.26}
-th,td{border:1px solid #bdc9d8;padding:4px 4px;vertical-align:middle;overflow-wrap:anywhere;word-break:normal}
-th{background:#ebe4f5;color:#40215b;text-align:left;font-weight:800;padding-top:5px;padding-bottom:5px}
+body{margin:0;background:#eaf0f8;color:#172336;font-family:Tahoma,'Noto Sans Thai',Arial,sans-serif;font-size:12px}
+/* Full-page print layout: use the actual paper area instead of shrinking the whole sheet. */
+.sheet{width:196mm;min-height:280mm;margin:18px auto;padding:7mm;background:#fff;box-shadow:0 6px 24px #0002;border-radius:8px;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:9px;border-bottom:2px solid #54237f;padding-bottom:9px;margin-bottom:9px;flex-shrink:0}
+h1{font-size:19px;line-height:1.3;color:#54237f;margin:0 0 3px;font-weight:800}
+h2{font-size:12.5px;margin:10px 0 7px;color:#293648;flex-shrink:0}
+.muted{color:#596879}.subtitle{font-size:10.8px;color:#53647c}.stamp{font-size:10px;white-space:nowrap;color:#526178;padding-top:3px}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;margin:8px 0 9px;flex-shrink:0}
+.meta>div{min-width:0;display:flex;gap:6px;align-items:baseline;border-bottom:1px dotted #d3dce7;padding:4px 0;font-size:11.3px;line-height:1.3}
+.meta .muted{flex:none;min-width:76px}.meta strong{font-weight:700;overflow-wrap:anywhere}
+.summary{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 9px;flex-shrink:0}
+.chip{padding:5px 8px;background:#f1edf8;border:1px solid #ddd4ec;border-radius:5px;font-size:10.5px;font-weight:700;color:#43216b}
+/* A fixed physical height expands all 23 rows evenly down the page. */
+table{width:100%;height:181mm;border-collapse:collapse;table-layout:fixed;font-size:11.7px;line-height:1.35}
+th,td{border:1px solid #bdc9d8;padding:5px 5px;vertical-align:middle;overflow-wrap:anywhere;word-break:normal}
+th{background:#ebe4f5;color:#40215b;text-align:left;font-weight:800;padding-top:7px;padding-bottom:7px}
+tbody tr{height:7.55mm}
 .center{text-align:center}tbody tr:nth-child(even){background:#f8fafc}
-.auditor-signature{margin:10px 0 0 auto;width:65%;text-align:right;font-size:10px;line-height:1.5;padding-top:4px}
-footer{font-size:8.5px;color:#64748b;border-top:1px solid #d6deea;margin-top:7px;padding-top:5px;line-height:1.35}
+.auditor-signature{margin:10px 0 0 auto;width:68%;text-align:right;font-size:11px;line-height:1.6;padding-top:5px;flex-shrink:0}
+footer{font-size:9px;color:#64748b;border-top:1px solid #d6deea;margin-top:9px;padding-top:6px;line-height:1.35;flex-shrink:0}
 .print-actions{max-width:196mm;margin:16px auto 0;display:flex;gap:10px;align-items:center;font-size:12px}
 .print-actions button{background:#662382;color:#fff;border:0;border-radius:8px;padding:11px 16px;font-weight:700;cursor:pointer}
 .print-actions span{color:#475569}
 @media print{
  html,body{width:auto!important;background:#fff!important;margin:0!important;padding:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .sheet{width:196mm!important;max-width:none!important;margin:0!important;padding:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
+ .sheet{width:196mm!important;min-height:279mm!important;margin:0!important;padding:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
  .print-actions{display:none!important}
  thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}
  .auditor-signature,footer{break-inside:avoid;page-break-inside:avoid}
 }
-@media screen and (max-width:750px){.sheet{max-width:100%;width:auto;margin:10px;padding:10px}.print-actions{padding:0 10px;flex-wrap:wrap}table{font-size:9px}}
+/* Only dense text-heavy checklists use the fallback compact class. */
+.sheet.compact table{height:auto;min-height:168mm;font-size:10.7px;line-height:1.25}
+.sheet.compact tbody tr{height:6.8mm}
+.sheet.compact th,.sheet.compact td{padding:3px 4px}
+@media screen and (max-width:750px){.sheet{max-width:100%;width:auto;min-height:auto;margin:10px;padding:10px}.print-actions{padding:0 10px;flex-wrap:wrap}table{font-size:10px;height:auto}}
 </style></head><body>
-<div class="print-actions"><button type="button" onclick="printChecklistOnePage()">🖨️ พิมพ์ / Save as PDF (1 หน้า)</button><span>A4 แนวตั้ง • จัดตัวอักษรให้อ่านง่ายขึ้น • รองรับ 23 รายการ</span></div>
+<div class="print-actions"><button type="button" onclick="printChecklistOnePage()">🖨️ พิมพ์ / Save as PDF (1 หน้า)</button><span>A4 แนวตั้ง • ตารางขยายเต็มหน้ากระดาษ • 23 รายการ</span></div>
 <div class="sheet" id="checklistPrintSheet">
 <header><div><h1>PEA CARS+ | รายงานตรวจสอบเอกสาร</h1><div class="subtitle">Document Checklist • กระดาษ A4 แนวตั้ง 1 หน้า</div></div><div class="stamp">ออกรายงาน ${escapeHtml(exportStamp)}</div></header>
 <div class="meta">
@@ -2822,26 +2829,31 @@ ${summaryField("สถานะ SAP / User",(p.systemStatus || "-") + " / " + (p
 <footer>ข้อมูลผู้ตรวจและวันที่ตรวจนำมาจาก DOCUMENT_AUDIT ตามที่บันทึกในระบบ • รายงานนี้ไม่ได้ลงลายมือชื่ออิเล็กทรอนิกส์ • ไม่แก้ไข Google Sheets</footer>
 </div>
 <script>
-// ฟิตตามความสูงกระดาษ A4 แนวตั้ง: เพิ่มความชัดเจนก่อน แล้วค่อยลด scale เท่าที่จำเป็น
+// For ordinary 23-item checklists print at real size; do not zoom to 60%.
 function printChecklistOnePage(){
   var sheet=document.getElementById('checklistPrintSheet');
   if(!sheet)return window.print();
-  var probe=document.createElement('div');
-  probe.style.cssText='position:absolute;visibility:hidden;pointer-events:none;height:281mm;width:1px';
-  document.body.appendChild(probe);
-  var maxHeight=probe.getBoundingClientRect().height;
-  probe.remove();
-  sheet.style.zoom='1';
-  // ความสูง content ไม่รวม margin นอก sheet; ระยะขอบกำหนดใน @page
-  var contentHeight=sheet.scrollHeight;
-  if(contentHeight>maxHeight){
-    var scale=Math.max(0.58,Math.min(1,(maxHeight-6)/contentHeight));
-    sheet.style.zoom=String(scale);
-  }
+  sheet.classList.remove('compact');
+  // If unusually long remarks make the content taller than an A4 printable page,
+  // compact row spacing only, keeping the font readable.
+  var measure=document.createElement('div');
+  measure.style.cssText='position:absolute;visibility:hidden;pointer-events:none;height:279mm;width:1px';
+  document.body.appendChild(measure);
+  var maxHeight=measure.getBoundingClientRect().height;
+  measure.remove();
+  // Measurement uses the same width and no padding as print layout.
+  var originalPadding=sheet.style.padding;
+  var originalMinHeight=sheet.style.minHeight;
+  sheet.style.padding='0';
+  sheet.style.minHeight='279mm';
+  var actualHeight=sheet.scrollHeight;
+  if(actualHeight>maxHeight+3){sheet.classList.add('compact');}
+  sheet.style.padding=originalPadding;
+  sheet.style.minHeight=originalMinHeight;
   window.requestAnimationFrame(function(){window.requestAnimationFrame(function(){window.print();});});
 }
 window.addEventListener('afterprint',function(){
-  var sheet=document.getElementById('checklistPrintSheet');if(sheet)sheet.style.zoom='1';
+  var sheet=document.getElementById('checklistPrintSheet');if(sheet)sheet.classList.remove('compact');
 });
 </script>
 </body></html>`;
